@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Editor from "@monaco-editor/react";
 import UrlEncoder from "../util/urlEncoder";
 import EditorControls from "./EditorControls";
-import { getLanguage, Language, Languages } from "./Language";
+import { getLanguage, Language } from "./Language";
 import { QueryParams } from "./QueryParams";
 
 const findQueryParam = (param: keyof typeof QueryParams): string | null => {
@@ -14,14 +14,13 @@ const findQueryParam = (param: keyof typeof QueryParams): string | null => {
 };
 
 export default function CodeEditor() {
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(() =>
+    UrlEncoder.decode(findQueryParam("code") ?? ""),
+  );
   const [copied, setCopied] = useState(false);
-  const [language, setLanguage] = useState<Language>(Languages[0]);
-
-  useEffect(() => {
-    setCode(UrlEncoder.decode(findQueryParam("code") ?? ""));
-    setLanguage(getLanguage(findQueryParam("lang") ?? ""));
-  }, []);
+  const [language, setLanguage] = useState<Language>(() =>
+    getLanguage(findQueryParam("lang") ?? ""),
+  );
 
   return (
     <div className="fixed-grid has-1-cols">
